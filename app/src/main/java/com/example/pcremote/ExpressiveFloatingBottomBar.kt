@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -35,16 +35,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ermohdamaan.justforpixel.justforpixelexpressivelab.core.theme.TactileMotionTokens
 
-// Простая модель данных для элемента бара
 data class BottomNavItem(
     val title: String,
     val icon: ImageVector,
@@ -64,35 +64,31 @@ fun ExpressiveFloatingBottomBar(
         modifier = modifier
             .fillMaxWidth()
             .navigationBarsPadding()
-            .padding(bottom = 20.dp),
+            .padding(bottom = 16.dp),
         contentAlignment = Alignment.Center
     ) {
         Surface(
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
             shadowElevation = 8.dp,
-            tonalElevation = 2.dp
+            tonalElevation = 3.dp
         ) {
             Row(
-                modifier = Modifier
-                    .padding(horizontal = 6.dp, vertical = 5.dp)
-                    .height(50.dp),
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items.forEachIndexed { index, item ->
-                    FloatingNavItem(
+                    FloatingNavChip(
                         label = item.title,
                         icon = item.icon,
                         selected = selectedIndex == index,
                         onClick = {
                             hapticFeedback.performHapticFeedback(TactileMotionTokens.hapticTap)
                             onTabSelected(index)
-                        }
+                        },
+                        modifier = Modifier.testTag("bottom_nav_${item.route.lowercase()}")
                     )
-                    if (index < items.size - 1) {
-                        Spacer(modifier = Modifier.width(4.dp))
-                    }
                 }
             }
         }
@@ -100,55 +96,78 @@ fun ExpressiveFloatingBottomBar(
 }
 
 @Composable
-private fun FloatingNavItem(
+private fun FloatingNavChip(
     label: String,
     icon: ImageVector,
     selected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
     val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.86f else 1.0f,
+        targetValue = if (isPressed) 0.88f else 1.0f,
         animationSpec = TactileMotionTokens.bouncySpring(),
-        label = "NavItemScaleAnim"
+        label = "NavChipScaleAnim"
     )
 
     val cornerRadius by animateDpAsState(
-        targetValue = if (isPressed) 12.dp else 25.dp,
+        targetValue = if (isPressed) 16.dp else 26.dp,
         animationSpec = TactileMotionTokens.bouncySpring(),
-        label = "NavItemCornerMorphAnim"
+        label = "NavChipCornerAnim"
+    )
+
+    val horizontalPadding by animateDpAsState(
+        targetValue = if (selected) 20.dp else 13.dp,
+        animationSpec = TactileMotionTokens.bouncySpring(),
+        label = "NavChipPaddingAnim"
     )
 
     val backgroundColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
-        animationSpec = tween(140),
-        label = "BgColorAnim"
+        targetValue = if (selected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerLowest
+        },
+        animationSpec = tween(200),
+        label = "NavChipBgColor"
     )
 
     val contentColor by animateColorAsState(
-        targetValue = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
-        animationSpec = tween(140),
-        label = "ContentColorAnim"
+        targetValue = if (selected) {
+            MaterialTheme.colorScheme.onPrimary
+        } else {
+            MaterialTheme.colorScheme.primary
+        },
+        animationSpec = tween(200),
+        label = "NavChipContentColor"
     )
 
+    val elevation by animateDpAsState(
+        targetValue = if (selected) 4.dp else 1.dp,
+        animationSpec = tween(200),
+        label = "NavChipElevation"
+    )
+
+    val chipShape = RoundedCornerShape(cornerRadius)
+
     Box(
-        modifier = Modifier
-            .fillMaxHeight()
+        modifier = modifier
+            .height(48.dp)
+            .defaultMinSize(minWidth = 48.dp)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
-                clip = true
-                shape = RoundedCornerShape(cornerRadius)
             }
-            .background(backgroundColor)
+            .shadow(elevation = elevation, shape = chipShape, clip = false)
+            .background(color = backgroundColor, shape = chipShape)
             .clickable(
                 interactionSource = interactionSource,
                 indication = null,
                 onClick = onClick
             )
-            .padding(horizontal = if (selected) 18.dp else 12.dp),
+            .padding(horizontal = horizontalPadding),
         contentAlignment = Alignment.Center
     ) {
         Row(
@@ -164,18 +183,27 @@ private fun FloatingNavItem(
 
             AnimatedVisibility(
                 visible = selected,
-                enter = fadeIn(animationSpec = tween(120)) + expandHorizontally(animationSpec = tween(140)),
-                exit = fadeOut(animationSpec = tween(100)) + shrinkHorizontally(animationSpec = tween(120))
+                enter = fadeIn(animationSpec = tween(180)) +
+                    expandHorizontally(
+                        animationSpec = TactileMotionTokens.bouncySpring(),
+                        expandFrom = Alignment.Start
+                    ),
+                exit = fadeOut(animationSpec = tween(120)) +
+                    shrinkHorizontally(
+                        animationSpec = tween(160),
+                        shrinkTowards = Alignment.Start
+                    )
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Spacer(modifier = Modifier.width(6.dp))
+                    Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = label,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.ExtraBold,
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold
+                        ),
                         color = contentColor,
-                        maxLines = 1,
-                        fontSize = 13.5.sp
+                        maxLines = 1
                     )
                 }
             }

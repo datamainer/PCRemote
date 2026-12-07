@@ -1,3 +1,20 @@
 <resources>
     <string name="app_name">PCRemote</string>
+    <string name="status_online">Online</string>
+    <string name="status_offline">Offline</string>
+    <string name="power_off">Power off</string>
+    <string name="power_on">Power on</string>
+    <string name="apps_title">Apps</string>
+    <string name="view_all">view all</string>
+    <string name="all_applications">Applications</string>
+    <string name="monitor_mode_title">Monitor mode</string>
+    <string name="monitor_main_only">Main only</string>
+    <string name="monitor_mirror">Mirror</string>
+    <string name="monitor_expand">Expand</string>
+    <string name="controller_title">Controller</string>
+    <string name="volume_label">Volume</string>
+    <string name="touchpad_label">Touchpad</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_control">Control</string>
+    <string name="nav_theme">Theme</string>
 </resources>

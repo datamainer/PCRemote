@@ -1,8 +1,9 @@
-package com.example.pcremote // Убедитесь, что пакет совпадает с вашим
+package com.example.pcremote
 
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -10,10 +11,36 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.navigation.NavBackStackEntry
 
-// Задаем единую скорость для всех анимаций (в миллисекундах)
-private const val ANIMATION_DURATION = 300
+private const val ANIMATION_DURATION = 320
 
-// Экран выезжает справа налево (для перехода вперед)
+private fun routeOrder(route: String?): Int = when (route) {
+    NavRoutes.Home.route -> 0
+    NavRoutes.Control.route -> 1
+    NavRoutes.ColorTheme.route -> 2
+    NavRoutes.Settings.route -> 3
+    else -> 0
+}
+
+fun AnimatedContentTransitionScope<NavBackStackEntry>.directionalEnterTransition(): EnterTransition {
+    val from = routeOrder(initialState.destination.route)
+    val to = routeOrder(targetState.destination.route)
+    val forward = to >= from
+    return slideInHorizontally(
+        initialOffsetX = { fullWidth -> if (forward) fullWidth / 3 else -fullWidth / 3 },
+        animationSpec = tween(ANIMATION_DURATION, easing = FastOutSlowInEasing)
+    ) + fadeIn(animationSpec = tween(ANIMATION_DURATION))
+}
+
+fun AnimatedContentTransitionScope<NavBackStackEntry>.directionalExitTransition(): ExitTransition {
+    val from = routeOrder(initialState.destination.route)
+    val to = routeOrder(targetState.destination.route)
+    val forward = to >= from
+    return slideOutHorizontally(
+        targetOffsetX = { fullWidth -> if (forward) -fullWidth / 3 else fullWidth / 3 },
+        animationSpec = tween(ANIMATION_DURATION, easing = FastOutSlowInEasing)
+    ) + fadeOut(animationSpec = tween(ANIMATION_DURATION - 60))
+}
+
 fun AnimatedContentTransitionScope<NavBackStackEntry>.slideInRight(): EnterTransition {
     return slideInHorizontally(
         initialOffsetX = { it },
@@ -21,7 +48,6 @@ fun AnimatedContentTransitionScope<NavBackStackEntry>.slideInRight(): EnterTrans
     ) + fadeIn(animationSpec = tween(ANIMATION_DURATION))
 }
 
-// Текущий экран уезжает влево (при переходе вперед)
 fun AnimatedContentTransitionScope<NavBackStackEntry>.slideOutLeft(): ExitTransition {
     return slideOutHorizontally(
         targetOffsetX = { -it },
@@ -29,7 +55,6 @@ fun AnimatedContentTransitionScope<NavBackStackEntry>.slideOutLeft(): ExitTransi
     ) + fadeOut(animationSpec = tween(ANIMATION_DURATION))
 }
 
-// Предыдущий экран возвращается слева направо (при нажатии "Назад")
 fun AnimatedContentTransitionScope<NavBackStackEntry>.slideInLeft(): EnterTransition {
     return slideInHorizontally(
         initialOffsetX = { -it },
@@ -37,7 +62,6 @@ fun AnimatedContentTransitionScope<NavBackStackEntry>.slideInLeft(): EnterTransi
     ) + fadeIn(animationSpec = tween(ANIMATION_DURATION))
 }
 
-// Текущий экран уезжает вправо (при нажатии "Назад")
 fun AnimatedContentTransitionScope<NavBackStackEntry>.slideOutRight(): ExitTransition {
     return slideOutHorizontally(
         targetOffsetX = { it },
@@ -45,6 +69,5 @@ fun AnimatedContentTransitionScope<NavBackStackEntry>.slideOutRight(): ExitTrans
     ) + fadeOut(animationSpec = tween(ANIMATION_DURATION))
 }
 
-// Простой Fade (растворение) для экранов, где выезд не нужен
 fun defaultFadeIn(): EnterTransition = fadeIn(animationSpec = tween(ANIMATION_DURATION))
 fun defaultFadeOut(): ExitTransition = fadeOut(animationSpec = tween(ANIMATION_DURATION))

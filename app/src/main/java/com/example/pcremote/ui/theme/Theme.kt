@@ -1,6 +1,5 @@
 package com.example.pcremote.ui.theme
 
-import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -9,28 +8,83 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
+    primary = ExpressivePrimaryDark,
+    onPrimary = ExpressiveOnPrimaryDark,
+    primaryContainer = ExpressivePrimaryContainerDark,
+    onPrimaryContainer = ExpressiveOnPrimaryContainerDark,
     secondary = PurpleGrey80,
-    tertiary = Pink80
+    secondaryContainer = ExpressiveSecondaryContainerDark,
+    onSecondaryContainer = ExpressiveOnSecondaryContainerDark,
+    tertiary = Pink80,
+    background = ExpressiveBackgroundDark,
+    surface = ExpressiveSurfaceDark,
+    onSurface = ExpressiveOnSurfaceDark,
+    onSurfaceVariant = ExpressiveOnSurfaceVariantDark,
+    surfaceContainerLowest = ExpressiveSurfaceContainerLowestDark,
+    surfaceContainerLow = ExpressiveSurfaceContainerLowDark,
+    surfaceContainer = ExpressiveSurfaceContainerDark,
+    surfaceContainerHigh = ExpressiveSurfaceContainerHighDark,
+    surfaceContainerHighest = ExpressiveSurfaceContainerHighestDark
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
-    onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    primary = ExpressivePrimaryLight,
+    onPrimary = ExpressiveOnPrimaryLight,
+    primaryContainer = ExpressivePrimaryContainerLight,
+    onPrimaryContainer = ExpressiveOnPrimaryContainerLight,
+    secondary = ExpressiveSecondaryLight,
+    onSecondary = ExpressiveOnSecondaryLight,
+    secondaryContainer = ExpressiveSecondaryContainerLight,
+    onSecondaryContainer = ExpressiveOnSecondaryContainerLight,
+    tertiary = Pink40,
+    background = ExpressiveBackgroundLight,
+    surface = ExpressiveSurfaceLight,
+    onSurface = ExpressiveOnSurfaceLight,
+    onSurfaceVariant = ExpressiveOnSurfaceVariantLight,
+    outlineVariant = ExpressiveOutlineVariantLight,
+    surfaceContainerLowest = ExpressiveSurfaceContainerLowestLight,
+    surfaceContainerLow = ExpressiveSurfaceContainerLowLight,
+    surfaceContainer = ExpressiveSurfaceContainerLight,
+    surfaceContainerHigh = ExpressiveSurfaceContainerHighLight,
+    surfaceContainerHighest = ExpressiveSurfaceContainerHighestLight
 )
+
+@Immutable
+data class ExpressiveSemanticColors(
+    val powerOffContainer: Color,
+    val onPowerOffContainer: Color,
+    val powerOnContainer: Color,
+    val onPowerOnContainer: Color,
+    val statusOnline: Color,
+    val statusOffline: Color
+)
+
+private val LightSemanticColors = ExpressiveSemanticColors(
+    powerOffContainer = PowerOffRed,
+    onPowerOffContainer = Color.White,
+    powerOnContainer = PowerOnGreen,
+    onPowerOnContainer = Color.White,
+    statusOnline = StatusOnlineGreen,
+    statusOffline = StatusOfflineRed
+)
+
+private val DarkSemanticColors = ExpressiveSemanticColors(
+    powerOffContainer = PowerOffRedDark,
+    onPowerOffContainer = Color.White,
+    powerOnContainer = PowerOnGreenDark,
+    onPowerOnContainer = Color.White,
+    statusOnline = StatusOnlineGreen,
+    statusOffline = StatusOfflineRed
+)
+
+val LocalExpressiveSemanticColors = staticCompositionLocalOf { LightSemanticColors }
 
 @Composable
 fun PCRemoteTheme(
@@ -44,14 +98,17 @@ fun PCRemoteTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-
         darkTheme -> DarkColorScheme
         else -> LightColorScheme
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    val semanticColors = if (darkTheme) DarkSemanticColors else LightSemanticColors
+
+    CompositionLocalProvider(LocalExpressiveSemanticColors provides semanticColors) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content
+        )
+    }
 }
